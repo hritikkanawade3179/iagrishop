@@ -1,0 +1,37 @@
+@* ── Customers/Index.cshtml ── *@
+@model IEnumerable<AgriShop.Models.Customer>
+@{
+    ViewData["Title"] = "Customers";
+}
+<div class="page-header">
+    <h4 class="page-title"><i class="fas fa-users me-2 text-success"></i>Customers</h4>
+    <a asp-action="Create" class="btn btn-primary btn-sm"><i class="fas fa-plus me-1"></i>Add Customer</a>
+</div>
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table data-table w-100">
+            <thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Address</th><th>GST No.</th><th>Actions</th></tr></thead>
+            <tbody>
+            @{ int i = 1; }
+            @foreach (var c in Model)
+            {
+                <tr>
+                    <td>@(i++)</td>
+                    <td class="fw-semibold">@c.Name</td>
+                    <td>@c.Phone</td>
+                    <td class="text-muted small">@c.Address</td>
+                    <td class="text-muted small">@(c.GSTNumber ?? "—")</td>
+                    <td>
+                        <a asp-action="History" asp-route-id="@c.Id" class="btn btn-sm btn-outline-info" title="Purchase History"><i class="fas fa-history"></i></a>
+                        <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-outline-warning" title="Edit"><i class="fas fa-edit"></i></a>
+                        <form asp-action="Delete" asp-route-id="@c.Id" method="post" id="del-c-@c.Id" style="display:inline">
+                            @Html.AntiForgeryToken()
+                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="confirmDelete('del-c-@c.Id')"><i class="fas fa-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

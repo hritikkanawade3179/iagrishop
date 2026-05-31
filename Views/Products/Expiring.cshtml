@@ -1,0 +1,56 @@
+@model IEnumerable<AgriShop.Models.Product>
+@{
+    ViewData["Title"] = "Expiry Tracking";
+}
+
+<div class="page-header">
+    <h4 class="page-title"><i class="fas fa-clock me-2 text-danger"></i>Expiry Tracking</h4>
+</div>
+
+@{
+    var expired = Model.Where(p => p.ExpiryDate <= DateTime.Now).ToList();
+    var expiringSoon = Model.Where(p => p.ExpiryDate > DateTime.Now && p.ExpiryDate <= DateTime.Now.AddDays(30)).ToList();
+    var expiringLater = Model.Where(p => p.ExpiryDate > DateTime.Now.AddDays(30)).ToList();
+}
+
+@if (expired.Any())
+{
+    <div class="alert alert-danger"><i class="fas fa-ban me-2"></i><strong>@expired.Count products EXPIRED!</strong> Please remove from sale immediately.</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-success"><i class="fas fa-check-circle me-2"></i>No products with expiry concerns. Everything looks good!</div>
+}
+else
+{
+    if (expired.Any())
+    {
+        <div class="card border-danger mb-3">
+            <div class="card-header text-danger"><i class="fas fa-ban me-2"></i>EXPIRED (@expired.Count products)</div>
+            <div class="card-body p-0">
+                @await Html.PartialAsync("_ExpiryTable", expired)
+            </div>
+        </div>
+    }
+
+    if (expiringSoon.Any())
+    {
+        <div class="card border-warning mb-3">
+            <div class="card-header text-warning"><i class="fas fa-exclamation-triangle me-2"></i>EXPIRING WITHIN 30 DAYS (@expiringSoon.Count products)</div>
+            <div class="card-body p-0">
+                @await Html.PartialAsync("_ExpiryTable", expiringSoon)
+            </div>
+        </div>
+    }
+
+    if (expiringLater.Any())
+    {
+        <div class="card mb-3">
+            <div class="card-header"><i class="fas fa-calendar me-2"></i>EXPIRING LATER (@expiringLater.Count products)</div>
+            <div class="card-body p-0">
+                @await Html.PartialAsync("_ExpiryTable", expiringLater)
+            </div>
+        </div>
+    }
+}

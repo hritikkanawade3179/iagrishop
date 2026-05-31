@@ -1,0 +1,35 @@
+@* ── Categories/Index.cshtml ── *@
+@model IEnumerable<AgriShop.Models.Category>
+@{
+    ViewData["Title"] = "Categories";
+}
+<div class="page-header">
+    <h4 class="page-title"><i class="fas fa-tags me-2 text-success"></i>Categories</h4>
+    <a asp-action="Create" class="btn btn-primary btn-sm"><i class="fas fa-plus me-1"></i>Add Category</a>
+</div>
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table data-table w-100">
+            <thead><tr><th>#</th><th>Name</th><th>Description</th><th>Created</th><th>Actions</th></tr></thead>
+            <tbody>
+            @{ int i = 1; }
+            @foreach (var c in Model)
+            {
+                <tr>
+                    <td>@(i++)</td>
+                    <td class="fw-semibold"><span class="badge bg-success me-2">@c.Name[0]</span>@c.Name</td>
+                    <td class="text-muted small">@(c.Description ?? "—")</td>
+                    <td class="text-muted small">@c.CreatedDate.ToString("dd/MM/yyyy")</td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-outline-warning"><i class="fas fa-edit"></i></a>
+                        <form asp-action="Delete" asp-route-id="@c.Id" method="post" id="del-cat-@c.Id" style="display:inline">
+                            @Html.AntiForgeryToken()
+                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="confirmDelete('del-cat-@c.Id')"><i class="fas fa-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

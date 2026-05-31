@@ -1,0 +1,101 @@
+@model AgriShop.Models.Purchase
+@{
+    ViewData["Title"] = "Purchase Details";
+}
+
+<div class="page-header">
+    <div>
+        <h4 class="page-title"><i class="fas fa-file-invoice me-2 text-primary"></i>Purchase Details</h4>
+        <p class="page-subtitle">@Model.PurchaseNumber</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Back</a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="fas fa-list me-2"></i>Purchased Items</span>
+                <span class="badge bg-primary fs-6">@Model.PurchaseNumber</span>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Product</th>
+                            <th>Qty</th>
+                            <th>Unit</th>
+                            <th>Rate</th>
+                            <th>MRP</th>
+                            <th>Disc</th>
+                            <th>GST</th>
+                            <th>Batch</th>
+                            <th>Expiry</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{ int i = 1; }
+                        @foreach (var item in Model.PurchaseDetails)
+                        {
+                            <tr>
+                                <td>@(i++)</td>
+                                <td class="fw-semibold">@item.Product?.Name</td>
+                                <td>@item.Quantity.ToString("G")</td>
+                                <td>@item.Unit</td>
+                                <td>₹@item.PurchasePrice.ToString("N2")</td>
+                                <td>₹@item.MRP.ToString("N2")</td>
+                                <td>@item.DiscountPercent%</td>
+                                <td>@item.GSTRate%</td>
+                                <td class="text-muted small">@(item.BatchNumber ?? "—")</td>
+                                <td>
+                                    @if (item.ExpiryDate.HasValue)
+                                    {
+                                        var days = (item.ExpiryDate.Value - DateTime.Now).Days;
+                                        <span class="badge @(days <= 30 ? "bg-warning text-dark" : "bg-light text-dark")" style="font-size:11px">
+                                            @item.ExpiryDate.Value.ToString("MM/yyyy")
+                                        </span>
+                                    }
+                                    else { <span class="text-muted">—</span> }
+                                </td>
+                                <td class="fw-bold text-primary">₹@item.TotalPrice.ToString("N2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-info-circle me-2"></i>Purchase Info</div>
+            <div class="card-body">
+                <table class="table table-sm table-borderless">
+                    <tr><td class="text-muted">Purchase No.</td><td class="fw-semibold">@Model.PurchaseNumber</td></tr>
+                    <tr><td class="text-muted">Date</td><td>@Model.PurchaseDate.ToString("dd/MM/yyyy")</td></tr>
+                    <tr><td class="text-muted">Supplier</td><td class="fw-semibold">@Model.Supplier?.Name</td></tr>
+                    <tr><td class="text-muted">Supplier Invoice</td><td>@(Model.InvoiceNumber ?? "N/A")</td></tr>
+                    <tr><td class="text-muted">Payment Mode</td><td><span class="badge bg-secondary">@Model.PaymentMethod</span></td></tr>
+                    <tr><td class="text-muted">Status</td><td><span class="badge bg-success">@Model.Status</span></td></tr>
+                    @if (!string.IsNullOrEmpty(Model.Notes))
+                    {
+                        <tr><td class="text-muted">Notes</td><td>@Model.Notes</td></tr>
+                    }
+                </table>
+                <hr />
+                <div class="billing-summary">
+                    <div class="row-item"><span>Sub Total</span><span>₹@Model.SubTotal.ToString("N2")</span></div>
+                    <div class="row-item"><span>Discount</span><span class="text-danger">-₹@Model.DiscountAmount.ToString("N2")</span></div>
+                    <div class="row-item"><span>GST</span><span class="text-info">₹@Model.TaxAmount.ToString("N2")</span></div>
+                    <div class="row-item total-row"><span>Total</span><span>₹@Model.TotalAmount.ToString("N2")</span></div>
+                    <div class="row-item"><span>Paid</span><span class="text-success">₹@Model.PaidAmount.ToString("N2")</span></div>
+                    <div class="row-item"><span class="@(Model.DueAmount > 0 ? "text-danger" : "")">Due</span><span class="@(Model.DueAmount > 0 ? "text-danger fw-bold" : "")">₹@Model.DueAmount.ToString("N2")</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,67 @@
+@* ── Products/LowStock.cshtml ── *@
+@model IEnumerable<AgriShop.Models.Product>
+@{
+    ViewData["Title"] = "Low Stock Alert";
+}
+<div class="page-header">
+    <h4 class="page-title"><i class="fas fa-exclamation-triangle me-2 text-warning"></i>Low Stock Alert</h4>
+    <div class="d-flex gap-2">
+        <a asp-controller="Purchases" asp-action="Create" class="btn btn-primary btn-sm"><i class="fas fa-truck-loading me-1"></i>Create Purchase</a>
+        <a asp-controller="Stock" asp-action="Adjust" class="btn btn-outline-secondary btn-sm"><i class="fas fa-edit me-1"></i>Adjust Stock</a>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-success">
+        <i class="fas fa-check-circle me-2"></i>
+        <strong>All Good!</strong> No products have low stock at this time.
+    </div>
+}
+else
+{
+    <div class="alert alert-warning">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        <strong>@Model.Count() products</strong> are at or below minimum stock level and need restocking.
+    </div>
+
+    <div class="card">
+        <div class="card-body p-0">
+            <table class="table data-table w-100">
+                <thead>
+                    <tr><th>Product</th><th>SKU</th><th>Category</th><th>Company</th>
+                        <th>Current Stock</th><th>Min Level</th><th>Purchase Price</th><th>Status</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                @foreach (var p in Model.OrderBy(p => p.CurrentStock))
+                {
+                    <tr class="@(p.CurrentStock == 0 ? "table-danger" : "table-warning")">
+                        <td class="fw-semibold">@p.Name</td>
+                        <td class="text-muted small">@p.SKU</td>
+                        <td><span class="badge bg-secondary">@p.Category?.Name</span></td>
+                        <td class="small">@p.Company?.Name</td>
+                        <td class="fw-bold @(p.CurrentStock == 0 ? "text-danger" : "text-warning")">
+                            @p.CurrentStock @p.Unit
+                        </td>
+                        <td class="text-muted">@p.MinStockLevel @p.Unit</td>
+                        <td>₹@p.PurchasePrice.ToString("N2")</td>
+                        <td>
+                            @if (p.CurrentStock == 0)
+                            {
+                                <span class="badge bg-danger">Out of Stock</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">Low Stock</span>
+                            }
+                        </td>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@p.Id" class="btn btn-sm btn-outline-info"><i class="fas fa-eye"></i></a>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

@@ -1,0 +1,29 @@
+{
+  "Files": [
+    {
+      "Id": "D:\\AI\\AgriShop\\AgriShop\\wwwroot\\css\\site.css",
+      "PackagePath": "staticwebassets\\css\\site.css"
+    },
+    {
+      "Id": "D:\\AI\\AgriShop\\AgriShop\\wwwroot\\js\\site.js",
+      "PackagePath": "staticwebassets\\js\\site.js"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.AgriShop.Microsoft.AspNetCore.StaticWebAssets.props",
+      "PackagePath": "build\\Microsoft.AspNetCore.StaticWebAssets.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.build.AgriShop.props",
+      "PackagePath": "build\\AgriShop.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.buildMultiTargeting.AgriShop.props",
+      "PackagePath": "buildMultiTargeting\\AgriShop.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.buildTransitive.AgriShop.props",
+      "PackagePath": "buildTransitive\\AgriShop.props"
+    }
+  ],
+  "ElementsToRemove": []
+}

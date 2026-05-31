@@ -1,0 +1,99 @@
+@model AgriShop.ViewModels.SalesReportViewModel
+@{
+    ViewData["Title"] = "Daily Sales Report";
+}
+
+<div class="page-header">
+    <h4 class="page-title"><i class="fas fa-calendar-day me-2 text-success"></i>Daily Sales Report – @Model.Filter.FromDate.ToString("dd MMMM yyyy")</h4>
+    <div class="d-flex gap-2">
+        <button class="btn btn-outline-secondary btn-sm" onclick="window.print()"><i class="fas fa-print me-1"></i>Print</button>
+        <a asp-action="ExportSalesExcel"
+           asp-route-fromDate="@Model.Filter.FromDate.ToString("yyyy-MM-dd")"
+           asp-route-toDate="@Model.Filter.ToDate.ToString("yyyy-MM-dd")"
+           class="btn btn-success btn-sm"><i class="fas fa-file-excel me-1"></i>Export</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-3"><div class="stat-card bg-sales"><i class="fas fa-receipt stat-icon"></i><div class="stat-label">Bills Today</div><div class="stat-value">@Model.TotalInvoices</div></div></div>
+    <div class="col-md-3"><div class="stat-card bg-profit"><i class="fas fa-rupee-sign stat-icon"></i><div class="stat-label">Total Revenue</div><div class="stat-value">₹@Model.TotalAmount.ToString("N0")</div></div></div>
+    <div class="col-md-3"><div class="stat-card bg-purchase"><i class="fas fa-percent stat-icon"></i><div class="stat-label">GST Collected</div><div class="stat-value">₹@Model.TotalTax.ToString("N0")</div></div></div>
+    <div class="col-md-3"><div class="stat-card bg-stock"><i class="fas fa-tag stat-icon"></i><div class="stat-label">Discounts Given</div><div class="stat-value">₹@Model.TotalDiscount.ToString("N0")</div></div></div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between">
+        <span><strong>Date:</strong> @Model.Filter.FromDate.ToString("dd/MM/yyyy")</span>
+        <span>Cashier: @User.Identity?.Name</span>
+    </div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th><th>Time</th><th>Invoice</th><th>Customer</th>
+                    <th>Items</th><th>Total</th><th>Paid</th><th>Due</th><th>Payment</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{ int i = 1; }
+                @foreach (var sale in Model.Sales)
+                {
+                    <tr>
+                        <td>@(i++)</td>
+                        <td>@sale.SaleDate.ToString("HH:mm")</td>
+                        <td><a asp-controller="Sales" asp-action="Details" asp-route-id="@sale.Id" class="text-success fw-semibold">@sale.InvoiceNumber</a></td>
+                        <td>@(sale.Customer?.Name ?? "Walk-in")</td>
+                        <td>@sale.SaleDetails.Count</td>
+                        <td class="fw-bold">₹@sale.TotalAmount.ToString("N2")</td>
+                        <td class="text-success">₹@sale.PaidAmount.ToString("N2")</td>
+                        <td class="@(sale.DueAmount > 0 ? "text-danger" : "text-muted")">₹@sale.DueAmount.ToString("N2")</td>
+                        <td><span class="badge bg-secondary">@sale.PaymentMethod</span></td>
+                    </tr>
+                }
+                @if (!Model.Sales.Any())
+                {
+                    <tr><td colspan="9" class="text-center text-muted py-4"><i class="fas fa-info-circle me-2"></i>No sales recorded today</td></tr>
+                }
+            </tbody>
+            @if (Model.Sales.Any())
+            {
+                <tfoot class="table-success fw-bold">
+                    <tr>
+                        <td colspan="4">Total (@Model.TotalInvoices bills)</td>
+                        <td>@Model.Sales.Sum(s => s.SaleDetails.Count)</td>
+                        <td>₹@Model.TotalAmount.ToString("N2")</td>
+                        <td>₹@Model.Sales.Sum(s => s.PaidAmount).ToString("N2")</td>
+                        <td>₹@Model.Sales.Sum(s => s.DueAmount).ToString("N2")</td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            }
+        </table>
+    </div>
+</div>
+
+@if (Model.Sales.Any())
+{
+    <div class="row g-3 mt-1">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header small fw-bold"><i class="fas fa-chart-pie me-2"></i>Payment Mode Breakdown</div>
+                <div class="card-body">
+                    @{
+                        var payGroups = Model.Sales.GroupBy(s => s.PaymentMethod.ToString());
+                    }
+                    <table class="table table-sm mb-0">
+                        @foreach (var g in payGroups)
+                        {
+                            <tr>
+                                <td>@g.Key</td>
+                                <td class="text-end fw-bold">₹@g.Sum(s => s.PaidAmount).ToString("N2")</td>
+                                <td class="text-end text-muted">@g.Count() bills</td>
+                            </tr>
+                        }
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+}

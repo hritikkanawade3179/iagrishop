@@ -1,0 +1,93 @@
+@model IEnumerable<AgriShop.Models.Product>
+@{
+    ViewData["Title"] = "Products";
+}
+
+<div class="page-header">
+    <div>
+        <h4 class="page-title"><i class="fas fa-boxes me-2 text-success"></i>Products</h4>
+        <p class="page-subtitle">Manage all agriculture products, seeds, fertilizers and pesticides</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="LowStock" class="btn btn-outline-warning btn-sm"><i class="fas fa-exclamation-triangle me-1"></i>Low Stock</a>
+        <a asp-action="Expiring" class="btn btn-outline-danger btn-sm"><i class="fas fa-clock me-1"></i>Expiring</a>
+        <a asp-action="Create" class="btn btn-primary"><i class="fas fa-plus me-1"></i>Add Product</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <table id="productsTable" class="table table-hover data-table w-100">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Product Name</th>
+                    <th>SKU / Barcode</th>
+                    <th>Category</th>
+                    <th>Company</th>
+                    <th>Purchase ₹</th>
+                    <th>Sale ₹</th>
+                    <th>MRP ₹</th>
+                    <th>Stock</th>
+                    <th>Expiry</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{ int i = 1; }
+                @foreach (var p in Model)
+                {
+                    var stockClass = p.CurrentStock == 0 ? "out-stock-badge" : p.CurrentStock <= p.MinStockLevel ? "low-stock-badge" : "badge bg-success";
+                    var isExpiring = p.ExpiryDate.HasValue && p.ExpiryDate.Value <= DateTime.Now.AddDays(30);
+                    <tr>
+                        <td>@(i++)</td>
+                        <td>
+                            <div class="fw-semibold">@p.Name</div>
+                            @if (!string.IsNullOrEmpty(p.BatchNumber))
+                            {
+                                <small class="text-muted">Batch: @p.BatchNumber</small>
+                            }
+                        </td>
+                        <td>
+                            <div class="small">@p.SKU</div>
+                            @if (!string.IsNullOrEmpty(p.Barcode))
+                            {
+                                <div class="text-muted" style="font-size:11px">@p.Barcode</div>
+                            }
+                        </td>
+                        <td><span class="badge bg-secondary">@p.Category?.Name</span></td>
+                        <td class="small">@p.Company?.Name</td>
+                        <td>₹@p.PurchasePrice.ToString("N2")</td>
+                        <td class="fw-semibold text-success">₹@p.SalePrice.ToString("N2")</td>
+                        <td>₹@p.MRP.ToString("N2")</td>
+                        <td>
+                            <span class="@stockClass">@p.CurrentStock @p.Unit</span>
+                        </td>
+                        <td>
+                            @if (p.ExpiryDate.HasValue)
+                            {
+                                var days = (p.ExpiryDate.Value - DateTime.Now).Days;
+                                <span class="badge @(days <= 0 ? "bg-danger" : days <= 30 ? "bg-warning text-dark" : "bg-light text-dark")" style="font-size:11px">
+                                    @p.ExpiryDate.Value.ToString("MM/yyyy")
+                                    @if (days <= 30 && days > 0) { <text>(@days d)</text> }
+                                    @if (days <= 0) { <text>(Expired)</text> }
+                                </span>
+                            }
+                            else { <span class="text-muted small">N/A</span> }
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a asp-action="Details" asp-route-id="@p.Id" class="btn btn-outline-info" title="Details"><i class="fas fa-eye"></i></a>
+                                <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-outline-warning" title="Edit"><i class="fas fa-edit"></i></a>
+                                <form asp-action="Delete" asp-route-id="@p.Id" method="post" id="del-@p.Id">
+                                    @Html.AntiForgeryToken()
+                                    <button type="button" class="btn btn-outline-danger" onclick="confirmDelete('del-@p.Id')" title="Delete"><i class="fas fa-trash"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

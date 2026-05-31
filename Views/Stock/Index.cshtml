@@ -1,0 +1,56 @@
+@* ── Stock/Index.cshtml ── *@
+@model IEnumerable<AgriShop.Models.StockTransaction>
+@{
+    ViewData["Title"] = "Stock History";
+}
+
+<div class="page-header">
+    <h4 class="page-title"><i class="fas fa-warehouse me-2 text-warning"></i>Stock History</h4>
+    <div class="d-flex gap-2">
+        <a asp-action="Adjust" class="btn btn-primary btn-sm"><i class="fas fa-edit me-1"></i>Adjust Stock</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table data-table w-100">
+            <thead>
+                <tr>
+                    <th>Date & Time</th>
+                    <th>Product</th>
+                    <th>Type</th>
+                    <th>Qty Change</th>
+                    <th>Balance After</th>
+                    <th>Reference</th>
+                    <th>Remarks</th>
+                    <th>By</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var t in Model)
+                {
+                    bool isIn = t.Quantity > 0;
+                    <tr>
+                        <td>@t.CreatedDate.ToString("dd/MM/yy HH:mm")</td>
+                        <td class="fw-semibold">@t.Product?.Name</td>
+                        <td>
+                            <span class="badge @(t.TransactionType == AgriShop.Models.TransactionType.Purchase ? "bg-success" :
+                                                  t.TransactionType == AgriShop.Models.TransactionType.Sale ? "bg-danger" :
+                                                  t.TransactionType == AgriShop.Models.TransactionType.Return ? "bg-warning text-dark" :
+                                                  t.TransactionType == AgriShop.Models.TransactionType.Adjustment ? "bg-info" : "bg-secondary")">
+                                @t.TransactionType
+                            </span>
+                        </td>
+                        <td class="fw-bold @(isIn ? "text-success" : "text-danger")">
+                            @(isIn ? "+" : "")@t.Quantity.ToString("G")
+                        </td>
+                        <td class="fw-semibold">@t.BalanceAfter</td>
+                        <td class="text-muted small">@(t.ReferenceNumber ?? "—")</td>
+                        <td class="text-muted small">@(t.Remarks ?? "—")</td>
+                        <td class="text-muted small">@(t.CreatedBy?.Split('@')[0] ?? "—")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

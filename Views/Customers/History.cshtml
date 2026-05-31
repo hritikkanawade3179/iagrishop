@@ -1,0 +1,93 @@
+@* ── Customers/History.cshtml ── *@
+@model IEnumerable<AgriShop.Models.Sale>
+@{
+    ViewData["Title"] = "Customer Purchase History";
+    var customer = ViewBag.Customer as AgriShop.Models.Customer;
+}
+
+<div class="page-header">
+    <div>
+        <h4 class="page-title"><i class="fas fa-history me-2 text-info"></i>Purchase History</h4>
+        <p class="page-subtitle">@customer?.Name – @customer?.Phone</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Back</a>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-3">
+        <div class="stat-card bg-sales">
+            <i class="fas fa-receipt stat-icon"></i>
+            <div class="stat-label">Total Bills</div>
+            <div class="stat-value">@Model.Count()</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card bg-profit">
+            <i class="fas fa-rupee-sign stat-icon"></i>
+            <div class="stat-label">Total Purchase</div>
+            <div class="stat-value">₹@Model.Sum(s => s.TotalAmount).ToString("N0")</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card bg-purchase">
+            <i class="fas fa-check-circle stat-icon"></i>
+            <div class="stat-label">Total Paid</div>
+            <div class="stat-value">₹@Model.Sum(s => s.PaidAmount).ToString("N0")</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card bg-low">
+            <i class="fas fa-clock stat-icon"></i>
+            <div class="stat-label">Total Due</div>
+            <div class="stat-value">₹@Model.Sum(s => s.DueAmount).ToString("N0")</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table data-table w-100">
+            <thead>
+                <tr>
+                    <th>Invoice</th><th>Date</th><th>Items</th>
+                    <th>Total</th><th>Paid</th><th>Due</th>
+                    <th>Payment</th><th>Status</th><th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var sale in Model)
+            {
+                <tr>
+                    <td class="fw-semibold text-success">@sale.InvoiceNumber</td>
+                    <td>@sale.SaleDate.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@sale.SaleDetails.Count</td>
+                    <td class="fw-bold">₹@sale.TotalAmount.ToString("N2")</td>
+                    <td class="text-success">₹@sale.PaidAmount.ToString("N2")</td>
+                    <td class="@(sale.DueAmount > 0 ? "text-danger fw-bold" : "text-muted")">₹@sale.DueAmount.ToString("N2")</td>
+                    <td><span class="badge bg-secondary">@sale.PaymentMethod</span></td>
+                    <td>
+                        <span class="badge @(sale.Status == AgriShop.Models.SaleStatus.Completed ? "bg-success" : "bg-warning text-dark")">
+                            @sale.Status
+                        </span>
+                    </td>
+                    <td>
+                        <a asp-controller="Sales" asp-action="Details" asp-route-id="@sale.Id"
+                           class="btn btn-sm btn-outline-info">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                    </td>
+                </tr>
+            }
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="9" class="text-center text-muted py-4">
+                        <i class="fas fa-inbox fa-2x mb-2 d-block opacity-25"></i>
+                        No purchase history found for this customer
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

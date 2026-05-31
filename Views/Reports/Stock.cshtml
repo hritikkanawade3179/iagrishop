@@ -1,0 +1,72 @@
+@model AgriShop.ViewModels.StockReportViewModel
+@{
+    ViewData["Title"] = "Stock Report";
+}
+
+<div class="page-header">
+    <h4 class="page-title"><i class="fas fa-boxes-stacked me-2 text-warning"></i>Stock Report</h4>
+    <button class="btn btn-outline-secondary btn-sm" onclick="window.print()"><i class="fas fa-print me-1"></i>Print</button>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="stat-card bg-sales"><i class="fas fa-boxes stat-icon"></i><div class="stat-label">Total Products</div><div class="stat-value">@Model.TotalProducts</div></div></div>
+    <div class="col-md-3"><div class="stat-card bg-stock"><i class="fas fa-exclamation-circle stat-icon"></i><div class="stat-label">Low Stock</div><div class="stat-value">@Model.LowStockCount</div></div></div>
+    <div class="col-md-3"><div class="stat-card bg-low"><i class="fas fa-times-circle stat-icon"></i><div class="stat-label">Out of Stock</div><div class="stat-value">@Model.OutOfStockCount</div></div></div>
+    <div class="col-md-3"><div class="stat-card bg-purchase"><i class="fas fa-clock stat-icon"></i><div class="stat-label">Expiring Soon</div><div class="stat-value">@Model.ExpiringCount</div></div></div>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table data-table w-100">
+            <thead>
+                <tr>
+                    <th>Product</th><th>SKU</th><th>Category</th><th>Company</th>
+                    <th>Purchase ₹</th><th>Sale ₹</th><th>MRP ₹</th>
+                    <th>Stock</th><th>Min Level</th><th>Expiry</th><th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model.Products)
+                {
+                    string status, statusClass;
+                    if (p.CurrentStock == 0) { status = "Out of Stock"; statusClass = "bg-danger"; }
+                    else if (p.CurrentStock <= p.MinStockLevel) { status = "Low Stock"; statusClass = "bg-warning text-dark"; }
+                    else { status = "In Stock"; statusClass = "bg-success"; }
+
+                    var isExpiring = p.ExpiryDate.HasValue && p.ExpiryDate.Value <= DateTime.Now.AddDays(30);
+                    var isExpired = p.ExpiryDate.HasValue && p.ExpiryDate.Value <= DateTime.Now;
+
+                    <tr class="@(p.CurrentStock == 0 ? "table-danger" : p.CurrentStock <= p.MinStockLevel ? "table-warning" : "")">
+                        <td>
+                            <div class="fw-semibold" style="font-size:13px">@p.Name</div>
+                            @if (!string.IsNullOrEmpty(p.BatchNumber))
+                            {
+                                <small class="text-muted">Batch: @p.BatchNumber</small>
+                            }
+                        </td>
+                        <td class="text-muted small">@p.SKU</td>
+                        <td><span class="badge bg-secondary">@p.Category?.Name</span></td>
+                        <td class="small">@p.Company?.Name</td>
+                        <td>₹@p.PurchasePrice.ToString("N2")</td>
+                        <td class="text-success fw-semibold">₹@p.SalePrice.ToString("N2")</td>
+                        <td>₹@p.MRP.ToString("N2")</td>
+                        <td class="fw-bold">@p.CurrentStock @p.Unit</td>
+                        <td>@p.MinStockLevel @p.Unit</td>
+                        <td>
+                            @if (p.ExpiryDate.HasValue)
+                            {
+                                var days = (p.ExpiryDate.Value - DateTime.Now).Days;
+                                <span class="badge @(isExpired ? "bg-danger" : isExpiring ? "bg-warning text-dark" : "bg-light text-dark")" style="font-size:11px">
+                                    @p.ExpiryDate.Value.ToString("MMM yyyy")
+                                    @if (isExpired) { <text>⚠</text> }
+                                </span>
+                            }
+                            else { <span class="text-muted small">—</span> }
+                        </td>
+                        <td><span class="badge @statusClass">@status</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,43 @@
+@* ── Reports/Index.cshtml ── *@
+@{
+    ViewData["Title"] = "Reports";
+}
+<div class="page-header">
+    <h4 class="page-title"><i class="fas fa-chart-bar me-2 text-success"></i>Reports</h4>
+</div>
+
+<div class="row g-3">
+    @{
+        var reports = new[]
+        {
+            new { Icon="calendar-day", Color="success", Title="Daily Sales Report", Sub="Today's billing summary", Url="/Reports/DailySales" },
+            new { Icon="chart-line", Color="primary", Title="Sales Report", Sub="Date-wise sales analysis", Url="/Reports/Sales" },
+            new { Icon="shopping-cart", Color="info", Title="Purchase Report", Sub="All purchase history", Url="/Reports/Purchases" },
+            new { Icon="balance-scale", Color="purple", Title="Profit & Loss", Sub="Revenue vs cost analysis", Url="/Reports/ProfitLoss" },
+            new { Icon="boxes-stacked", Color="warning", Title="Stock Report", Sub="Current inventory status", Url="/Reports/Stock" },
+            new { Icon="exclamation-triangle", Color="danger", Title="Low Stock Alert", Sub="Items below minimum level", Url="/Products/LowStock" },
+            new { Icon="clock", Color="danger", Title="Expiry Tracking", Sub="Products near expiry date", Url="/Products/Expiring" },
+            new { Icon="money-bill-wave", Color="secondary", Title="Expenses", Sub="Track daily expenses", Url="/Reports/Expenses" },
+        };
+    }
+    @foreach (var r in reports)
+    {
+        <div class="col-md-3 col-sm-6">
+            <a href="@r.Url" class="text-decoration-none">
+                <div class="card h-100 border-0 shadow-sm" style="border-left: 4px solid var(--bs-@r.Color) !important; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="rounded-circle p-3 bg-@r.Color bg-opacity-10">
+                                <i class="fas fa-@r.Icon text-@r.Color fa-lg"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold">@r.Title</div>
+                                <small class="text-muted">@r.Sub</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    }
+</div>

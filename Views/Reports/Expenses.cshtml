@@ -1,0 +1,52 @@
+@model IEnumerable<AgriShop.Models.Expense>
+@{
+    ViewData["Title"] = "Expenses";
+}
+
+<div class="page-header">
+    <h4 class="page-title"><i class="fas fa-money-bill-wave me-2 text-secondary"></i>Expenses</h4>
+    <a asp-action="CreateExpense" class="btn btn-primary btn-sm"><i class="fas fa-plus me-1"></i>Add Expense</a>
+</div>
+
+<div class="row g-3 mb-3">
+    @{
+        var today = Model.Where(e => e.ExpenseDate.Date == DateTime.Today).Sum(e => e.Amount);
+        var month = Model.Where(e => e.ExpenseDate.Month == DateTime.Now.Month && e.ExpenseDate.Year == DateTime.Now.Year).Sum(e => e.Amount);
+        var total = Model.Sum(e => e.Amount);
+    }
+    <div class="col-md-4"><div class="stat-card bg-sales"><i class="fas fa-calendar-day stat-icon"></i><div class="stat-label">Today's Expenses</div><div class="stat-value">₹@today.ToString("N0")</div></div></div>
+    <div class="col-md-4"><div class="stat-card bg-stock"><i class="fas fa-calendar-alt stat-icon"></i><div class="stat-label">This Month</div><div class="stat-value">₹@month.ToString("N0")</div></div></div>
+    <div class="col-md-4"><div class="stat-card bg-low"><i class="fas fa-calculator stat-icon"></i><div class="stat-label">Total Expenses</div><div class="stat-value">₹@total.ToString("N0")</div></div></div>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table data-table w-100">
+            <thead>
+                <tr><th>Date</th><th>Title</th><th>Category</th><th>Amount</th><th>Payment Mode</th><th>Notes</th><th>Added By</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+            @foreach (var e in Model)
+            {
+                <tr>
+                    <td>@e.ExpenseDate.ToString("dd/MM/yyyy")</td>
+                    <td class="fw-semibold">@e.Title</td>
+                    <td><span class="badge bg-secondary">@(e.Category ?? "General")</span></td>
+                    <td class="fw-bold text-danger">₹@e.Amount.ToString("N2")</td>
+                    <td><span class="badge bg-info">@e.PaymentMethod</span></td>
+                    <td class="text-muted small">@(e.Notes ?? "—")</td>
+                    <td class="text-muted small">@e.CreatedBy</td>
+                    <td>
+                        <form asp-action="DeleteExpense" asp-route-id="@e.Id" method="post" id="del-exp-@e.Id">
+                            @Html.AntiForgeryToken()
+                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="confirmDelete('del-exp-@e.Id', 'Delete this expense?')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

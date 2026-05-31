@@ -1,0 +1,97 @@
+@model AgriShop.ViewModels.ProfitLossViewModel
+@{
+    ViewData["Title"] = "Profit & Loss Report";
+    bool isProfit = Model.NetProfit >= 0;
+}
+
+<div class="page-header">
+    <h4 class="page-title"><i class="fas fa-balance-scale me-2 text-warning"></i>Profit &amp; Loss Report</h4>
+    <button class="btn btn-outline-secondary btn-sm" onclick="window.print()"><i class="fas fa-print me-1"></i>Print</button>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form asp-action="ProfitLoss" method="get" class="row g-2 align-items-end">
+            <div class="col-md-3"><label class="form-label small">From Date</label>
+                <input type="date" name="FromDate" value="@Model.Filter.FromDate.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+            <div class="col-md-3"><label class="form-label small">To Date</label>
+                <input type="date" name="ToDate" value="@Model.Filter.ToDate.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+            <div class="col-md-2"><button type="submit" class="btn btn-primary btn-sm w-100">Generate</button></div>
+            <div class="col-md-2"><a asp-action="ProfitLoss" class="btn btn-outline-secondary btn-sm w-100">Reset</a></div>
+        </form>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-2"><div class="stat-card bg-sales"><i class="fas fa-arrow-up stat-icon"></i><div class="stat-label">Total Sales</div><div class="stat-value">₹@Model.TotalSales.ToString("N0")</div></div></div>
+    <div class="col-md-2"><div class="stat-card bg-purchase"><i class="fas fa-arrow-down stat-icon"></i><div class="stat-label">Total Purchases</div><div class="stat-value">₹@Model.TotalPurchases.ToString("N0")</div></div></div>
+    <div class="col-md-2"><div class="stat-card bg-stock"><i class="fas fa-money-bill stat-icon"></i><div class="stat-label">Expenses</div><div class="stat-value">₹@Model.TotalExpenses.ToString("N0")</div></div></div>
+    <div class="col-md-2"><div class="stat-card bg-profit"><i class="fas fa-chart-line stat-icon"></i><div class="stat-label">Gross Profit</div><div class="stat-value">₹@Model.GrossProfit.ToString("N0")</div></div></div>
+    <div class="col-md-2">
+        <div class="stat-card @(isProfit ? "bg-sales" : "bg-low")">
+            <i class="fas fa-@(isProfit ? "thumbs-up" : "thumbs-down") stat-icon"></i>
+            <div class="stat-label">Net @(isProfit ? "Profit" : "Loss")</div>
+            <div class="stat-value">₹@Math.Abs(Model.NetProfit).ToString("N0")</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="stat-card @(isProfit ? "bg-customers" : "bg-low")">
+            <i class="fas fa-percent stat-icon"></i>
+            <div class="stat-label">Profit %</div>
+            <div class="stat-value">@Model.ProfitPercent%</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-balance-scale me-2"></i>P&L Summary</div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tbody>
+                        <tr class="table-success"><td colspan="2" class="fw-bold text-success"><i class="fas fa-arrow-up me-2"></i>Income</td></tr>
+                        <tr><td>Total Sales Revenue</td><td class="text-end fw-bold">₹@Model.TotalSales.ToString("N2")</td></tr>
+                        <tr class="table-danger"><td colspan="2" class="fw-bold text-danger"><i class="fas fa-arrow-down me-2"></i>Expenses</td></tr>
+                        <tr><td>Cost of Goods (Purchase)</td><td class="text-end">₹@Model.TotalPurchases.ToString("N2")</td></tr>
+                        <tr><td>Operating Expenses</td><td class="text-end">₹@Model.TotalExpenses.ToString("N2")</td></tr>
+                        <tr class="table-warning fw-bold"><td>Gross Profit</td><td class="text-end">₹@Model.GrossProfit.ToString("N2")</td></tr>
+                        <tr class="@(isProfit ? "table-success" : "table-danger") fw-bold fs-6">
+                            <td>Net @(isProfit ? "Profit" : "Loss")</td>
+                            <td class="text-end @(isProfit ? "text-success" : "text-danger")">₹@Model.NetProfit.ToString("N2")</td>
+                        </tr>
+                        <tr><td>Profit Margin</td><td class="text-end fw-bold">@Model.ProfitPercent%</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-boxes me-2"></i>Product-wise Profit (Top 20)</div>
+            <div class="card-body p-0">
+                <table class="table table-sm table-hover mb-0">
+                    <thead class="table-light">
+                        <tr><th>Product</th><th class="text-end">Qty Sold</th><th class="text-end">Revenue</th><th class="text-end">Cost</th><th class="text-end">Profit</th></tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var item in Model.ProductWiseProfit)
+                    {
+                        <tr>
+                            <td style="font-size:13px">@item.ProductName</td>
+                            <td class="text-end">@item.QuantitySold.ToString("G")</td>
+                            <td class="text-end">₹@item.Revenue.ToString("N2")</td>
+                            <td class="text-end text-muted">₹@item.Cost.ToString("N2")</td>
+                            <td class="text-end fw-bold @(item.Profit >= 0 ? "text-success" : "text-danger")">₹@item.Profit.ToString("N2")</td>
+                        </tr>
+                    }
+                    @if (!Model.ProductWiseProfit.Any())
+                    {
+                        <tr><td colspan="5" class="text-center text-muted py-3">No data for this period</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

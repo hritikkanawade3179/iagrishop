@@ -1,0 +1,37 @@
+@* ── Sales/Index.cshtml ── *@
+@model IEnumerable<AgriShop.Models.Sale>
+@{
+    ViewData["Title"] = "Sales List";
+}
+<div class="page-header">
+    <h4 class="page-title"><i class="fas fa-receipt me-2 text-success"></i>Sales List</h4>
+    <a asp-action="Create" class="btn btn-primary"><i class="fas fa-plus me-1"></i>New Sale</a>
+</div>
+<div class="card">
+    <div class="card-body">
+        <table class="table data-table">
+            <thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Items</th><th>Total</th><th>Paid</th><th>Due</th><th>Payment</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+            @foreach (var s in Model)
+            {
+                <tr>
+                    <td class="fw-semibold text-success">@s.InvoiceNumber</td>
+                    <td>@s.SaleDate.ToString("dd/MM/yy HH:mm")</td>
+                    <td>@(s.Customer?.Name ?? "Walk-in")</td>
+                    <td>@s.SaleDetails.Count</td>
+                    <td class="fw-bold">₹@s.TotalAmount.ToString("N2")</td>
+                    <td class="text-success">₹@s.PaidAmount.ToString("N2")</td>
+                    <td class="@(s.DueAmount > 0 ? "text-danger fw-bold" : "text-muted")">₹@s.DueAmount.ToString("N2")</td>
+                    <td><span class="badge bg-secondary">@s.PaymentMethod</span></td>
+                    <td><span class="badge @(s.Status == AgriShop.Models.SaleStatus.Completed ? "bg-success" : s.Status == AgriShop.Models.SaleStatus.Returned ? "bg-warning text-dark" : "bg-danger")">@s.Status</span></td>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@s.Id" class="btn btn-xs btn-outline-info btn-sm"><i class="fas fa-eye"></i></a>
+                        <a asp-action="PrintInvoice" asp-route-id="@s.Id" target="_blank" class="btn btn-xs btn-outline-secondary btn-sm"><i class="fas fa-print"></i></a>
+                        <a asp-action="DownloadInvoice" asp-route-id="@s.Id" class="btn btn-xs btn-outline-success btn-sm"><i class="fas fa-download"></i></a>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

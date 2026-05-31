@@ -1,0 +1,140 @@
+@model AgriShop.Models.Product
+@{
+    ViewData["Title"] = "Product Details";
+}
+
+<div class="page-header">
+    <div>
+        <h4 class="page-title"><i class="fas fa-box me-2 text-success"></i>@Model.Name</h4>
+        <p class="page-subtitle">@Model.Category?.Name | @Model.Company?.Name</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning btn-sm"><i class="fas fa-edit me-1"></i>Edit</a>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Back</a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-info-circle me-2"></i>Product Information</div>
+            <div class="card-body">
+                <div class="row g-3">
+                    @{
+                        void InfoRow(string label, string? val) {
+                            if (!string.IsNullOrEmpty(val)) {
+                                <div class="col-md-6">
+                                    <div class="text-muted small">@label</div>
+                                    <div class="fw-semibold">@val</div>
+                                </div>
+                            }
+                        }
+                    }
+                    <div class="col-md-6"><div class="text-muted small">Product Name</div><div class="fw-bold fs-5">@Model.Name</div></div>
+                    <div class="col-md-6"><div class="text-muted small">Category</div><div><span class="badge bg-success">@Model.Category?.Name</span></div></div>
+                    @{ InfoRow("Company / Brand", Model.Company?.Name); }
+                    @{ InfoRow("SKU Code", Model.SKU); }
+                    @{ InfoRow("Barcode", Model.Barcode); }
+                    @{ InfoRow("Batch Number", Model.BatchNumber); }
+                    @{ InfoRow("Unit", Model.Unit); }
+                    @{ InfoRow("Description", Model.Description); }
+                    @if (Model.ExpiryDate.HasValue)
+                    {
+                        var days = (Model.ExpiryDate.Value - DateTime.Now).Days;
+                        <div class="col-md-6">
+                            <div class="text-muted small">Expiry Date</div>
+                            <div>
+                                @Model.ExpiryDate.Value.ToString("dd MMMM yyyy")
+                                <span class="badge @(days <= 0 ? "bg-danger" : days <= 30 ? "bg-warning text-dark" : "bg-success") ms-2">
+                                    @(days <= 0 ? "Expired!" : $"{days} days left")
+                                </span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header"><i class="fas fa-rupee-sign me-2"></i>Pricing</div>
+            <div class="card-body">
+                <div class="row g-3 text-center">
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body py-3">
+                                <div class="text-muted small">Purchase Price</div>
+                                <div class="fw-bold fs-4">₹@Model.PurchasePrice.ToString("N2")</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-success text-white">
+                            <div class="card-body py-3">
+                                <div class="small">Sale Price</div>
+                                <div class="fw-bold fs-4">₹@Model.SalePrice.ToString("N2")</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body py-3">
+                                <div class="text-muted small">MRP</div>
+                                <div class="fw-bold fs-4">₹@Model.MRP.ToString("N2")</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 text-center">
+                        <span class="badge bg-info fs-6">GST Rate: @Model.GSTRate%</span>
+                        <span class="badge bg-secondary fs-6 ms-2">Margin: ₹@((Model.SalePrice - Model.PurchasePrice).ToString("N2")) (@(Model.PurchasePrice > 0 ? Math.Round((Model.SalePrice - Model.PurchasePrice) / Model.PurchasePrice * 100, 1) : 0)%)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-warehouse me-2"></i>Stock Status</div>
+            <div class="card-body text-center">
+                @{
+                    var stockColor = Model.CurrentStock == 0 ? "danger" : Model.CurrentStock <= Model.MinStockLevel ? "warning" : "success";
+                    var stockLabel = Model.CurrentStock == 0 ? "Out of Stock" : Model.CurrentStock <= Model.MinStockLevel ? "Low Stock" : "In Stock";
+                }
+                <div class="display-4 fw-bold text-@stockColor">@Model.CurrentStock</div>
+                <div class="text-muted mb-2">@Model.Unit available</div>
+                <span class="badge bg-@stockColor fs-6">@stockLabel</span>
+                <div class="mt-3 text-muted small">Minimum Level: @Model.MinStockLevel @Model.Unit</div>
+                <div class="progress mt-2" style="height:8px">
+                    @{ var pct = Model.MinStockLevel > 0 ? Math.Min(100, Model.CurrentStock * 100 / (Model.MinStockLevel * 2)) : 50; }
+                    <div class="progress-bar bg-@stockColor" style="width:@pct%"></div>
+                </div>
+                <div class="mt-3">
+                    <a asp-controller="Stock" asp-action="ProductHistory" asp-route-productId="@Model.Id" class="btn btn-outline-secondary btn-sm w-100">
+                        <i class="fas fa-history me-1"></i>View Stock History
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        @if (ViewBag.BarcodeImage != null)
+        {
+            <div class="card mt-3">
+                <div class="card-header"><i class="fas fa-barcode me-2"></i>Barcode</div>
+                <div class="card-body text-center">
+                    <img src="data:image/png;base64,@ViewBag.BarcodeImage" class="img-fluid" alt="Barcode" />
+                    <div class="text-muted small mt-1">@Model.Barcode</div>
+                </div>
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.ImagePath))
+        {
+            <div class="card mt-3">
+                <div class="card-header"><i class="fas fa-image me-2"></i>Product Image</div>
+                <div class="card-body text-center">
+                    <img src="@Model.ImagePath" class="img-fluid rounded" alt="@Model.Name" style="max-height:200px; object-fit:cover" />
+                </div>
+            </div>
+        }
+    </div>
+</div>

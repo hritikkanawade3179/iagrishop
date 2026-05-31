@@ -1,0 +1,399 @@
+@model AgriShop.ViewModels.SaleViewModel
+@{
+    ViewData["Title"] = "New Sale / Billing";
+}
+
+<div class="page-header">
+    <div>
+        <h4 class="page-title"><i class="fas fa-cash-register me-2 text-success"></i>New Sale / Billing</h4>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm"><i class="fas fa-list me-1"></i>Sales List</a>
+</div>
+
+<div class="row g-3">
+    <!-- Left: Cart -->
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <div class="row align-items-center g-2">
+                    <div class="col-md-4">
+                        <select id="customerSelect" class="form-select form-select-sm">
+                            <option value="">Walk-in Customer</option>
+                            @foreach (var item in ViewBag.Customers as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? Enumerable.Empty<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>())
+                            {
+                                <option value="@item.Value">@item.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="product-search-wrapper">
+                            <input type="text" id="productSearch" class="form-control form-control-sm" placeholder="🔍 Search product / scan barcode..." autocomplete="off" />
+                            <div id="productSuggestions" class="product-suggestions" style="display:none"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="input-group input-group-sm">
+                            <input type="date" id="saleDate" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                            <select id="paymentMethod" class="form-select">
+                                <option value="0">Cash</option>
+                                <option value="1">Online</option>
+                                <option value="2">Card</option>
+                                <option value="4">UPI</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table billing-table mb-0" id="billingTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width:30px">#</th>
+                                <th>Product</th>
+                                <th style="width:80px">Qty</th>
+                                <th style="width:70px">Unit</th>
+                                <th style="width:90px">Rate (₹)</th>
+                                <th style="width:70px">Disc %</th>
+                                <th style="width:60px">GST %</th>
+                                <th style="width:90px">Amount (₹)</th>
+                                <th style="width:35px"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="cartBody">
+                            <tr id="emptyRow">
+                                <td colspan="9" class="text-center text-muted py-4">
+                                    <i class="fas fa-search fa-2x mb-2 d-block opacity-25"></i>
+                                    Search or scan products to add them to the bill
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-body">
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-8">
+                        <label class="form-label small">Notes</label>
+                        <input type="text" id="saleNotes" class="form-control form-control-sm" placeholder="Optional notes..." />
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="clearCart()">
+                            <i class="fas fa-trash me-1"></i>Clear Cart
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right: Summary & Payment -->
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-calculator me-2"></i>Bill Summary</div>
+            <div class="card-body">
+                <div class="billing-summary">
+                    <div class="row-item">
+                        <span>Sub Total</span>
+                        <span id="subTotal" class="fw-semibold">₹0.00</span>
+                    </div>
+                    <div class="row-item">
+                        <span>GST Amount</span>
+                        <span id="gstAmount" class="text-info">₹0.00</span>
+                    </div>
+                    <div class="row-item">
+                        <div class="d-flex align-items-center gap-2">
+                            <span>Discount</span>
+                            <div class="input-group input-group-sm" style="width:120px">
+                                <input type="number" id="discountPercent" class="form-control text-center" placeholder="%" min="0" max="100" step="0.5" value="0" />
+                                <span class="input-group-text small">%</span>
+                            </div>
+                        </div>
+                        <span id="discountAmt" class="text-danger">-₹0.00</span>
+                    </div>
+                    <div class="row-item total-row">
+                        <span>TOTAL</span>
+                        <span id="grandTotal" class="fs-4">₹0.00</span>
+                    </div>
+                </div>
+
+                <hr class="my-3" />
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Paid Amount (₹)</label>
+                    <input type="number" id="paidAmount" class="form-control form-control-lg text-center fw-bold" step="0.01" value="0" placeholder="0.00" />
+                </div>
+
+                <div class="d-flex justify-content-between mb-3">
+                    <div class="text-center">
+                        <div class="small text-muted">Due Amount</div>
+                        <div class="fw-bold text-danger fs-5" id="dueAmount">₹0.00</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="small text-muted">Change Return</div>
+                        <div class="fw-bold text-success fs-5" id="changeAmount">₹0.00</div>
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="button" id="saveSaleBtn" class="btn btn-success btn-lg py-3" onclick="saveSale()">
+                        <i class="fas fa-check-circle me-2"></i>Complete Sale
+                    </button>
+                    <button type="button" id="savePrintBtn" class="btn btn-outline-primary" onclick="saveSale(true)">
+                        <i class="fas fa-print me-2"></i>Save & Print
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Products -->
+        <div class="card mt-3">
+            <div class="card-header small fw-semibold"><i class="fas fa-bolt me-2 text-warning"></i>Quick Add (Low Stock)</div>
+            <div class="card-body p-2">
+                <div id="quickProducts" class="d-flex flex-wrap gap-1"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Success Modal -->
+<div class="modal fade" id="successModal" tabindex="-1">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+        <div class="modal-content text-center">
+            <div class="modal-body p-4">
+                <i class="fas fa-check-circle text-success fa-4x mb-3"></i>
+                <h5>Sale Completed!</h5>
+                <p class="text-muted small" id="invoiceInfo"></p>
+                <div class="d-grid gap-2 mt-3">
+                    <a id="printInvoiceBtn" href="#" class="btn btn-success" target="_blank">
+                        <i class="fas fa-print me-1"></i>Print Invoice
+                    </a>
+                    <a id="downloadPdfBtn" href="#" class="btn btn-outline-primary">
+                        <i class="fas fa-download me-1"></i>Download PDF
+                    </a>
+                    <button class="btn btn-outline-secondary" onclick="newSale()">New Sale</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+var cart = [];
+var searchTimeout;
+
+// Product Search
+$('#productSearch').on('input', function () {
+    clearTimeout(searchTimeout);
+    var term = $(this).val().trim();
+    if (term.length < 2) { $('#productSuggestions').hide(); return; }
+    searchTimeout = setTimeout(function () {
+        $.get('/Products/Search?term=' + encodeURIComponent(term), function (data) {
+            renderSuggestions(data);
+        });
+    }, 300);
+});
+
+// Barcode scan (Enter key)
+$('#productSearch').on('keydown', function (e) {
+    if (e.key === 'Enter') {
+        var term = $(this).val().trim();
+        if (term) {
+            $.get('/Products/GetByBarcode?barcode=' + encodeURIComponent(term), function (data) {
+                addToCart(data);
+                $('#productSearch').val('').focus();
+            }).fail(function () {
+                $.get('/Products/Search?term=' + encodeURIComponent(term), function (data) {
+                    if (data.length === 1) { addToCart(data[0]); $('#productSearch').val('').focus(); }
+                    else renderSuggestions(data);
+                });
+            });
+        }
+    }
+});
+
+$(document).on('click', function (e) {
+    if (!$(e.target).closest('.product-search-wrapper').length)
+        $('#productSuggestions').hide();
+});
+
+function renderSuggestions(products) {
+    if (!products.length) { $('#productSuggestions').hide(); return; }
+    var html = '';
+    products.forEach(function (p) {
+        html += '<div class="product-suggestion-item" onclick="addToCart(' + JSON.stringify(p) + '); $(\'#productSearch\').val(\'\').focus(); $(\'#productSuggestions\').hide();">';
+        html += '<div><div class="fw-semibold">' + p.name + '</div>';
+        html += '<small class="text-muted">' + (p.categoryName || '') + ' | SKU: ' + (p.sku || '') + '</small></div>';
+        html += '<div class="text-end"><div class="suggestion-price">₹' + parseFloat(p.salePrice).toFixed(2) + '</div>';
+        html += '<div class="suggestion-stock">Stock: ' + p.currentStock + ' ' + (p.unit || '') + '</div></div></div>';
+    });
+    $('#productSuggestions').html(html).show();
+}
+
+function addToCart(product) {
+    var existing = cart.find(i => i.productId === product.id);
+    if (existing) {
+        existing.quantity++;
+        updateCartRow(existing);
+    } else {
+        var item = {
+            productId: product.id,
+            productName: product.name,
+            quantity: 1,
+            unit: product.unit || 'Pcs',
+            salePrice: parseFloat(product.salePrice),
+            mrp: parseFloat(product.mrp || product.salePrice),
+            discountPercent: 0,
+            gstRate: parseFloat(product.gstRate || 0),
+            maxStock: product.currentStock
+        };
+        cart.push(item);
+        addCartRow(item);
+    }
+    calculateTotals();
+    $('#emptyRow').hide();
+}
+
+function addCartRow(item) {
+    var idx = cart.length - 1;
+    var row = '<tr id="cart-row-' + item.productId + '">';
+    row += '<td class="text-muted small">' + (idx + 1) + '</td>';
+    row += '<td><div class="fw-semibold" style="font-size:13px">' + item.productName + '</div>';
+    row += '<small class="text-muted">Max: ' + item.maxStock + ' ' + item.unit + '</small></td>';
+    row += '<td><input type="number" class="form-control form-control-sm cart-qty" data-id="' + item.productId + '" value="1" min="0.1" max="' + item.maxStock + '" step="0.5" style="width:70px" /></td>';
+    row += '<td><input type="text" class="form-control form-control-sm cart-unit" data-id="' + item.productId + '" value="' + item.unit + '" style="width:55px" /></td>';
+    row += '<td><input type="number" class="form-control form-control-sm cart-price" data-id="' + item.productId + '" value="' + item.salePrice.toFixed(2) + '" min="0" step="0.01" style="width:80px" /></td>';
+    row += '<td><input type="number" class="form-control form-control-sm cart-disc" data-id="' + item.productId + '" value="0" min="0" max="100" step="0.5" style="width:60px" /></td>';
+    row += '<td class="text-center text-muted" style="font-size:13px">' + item.gstRate + '%</td>';
+    row += '<td class="fw-bold text-success cart-amount" id="amt-' + item.productId + '">₹0.00</td>';
+    row += '<td><button type="button" class="btn btn-sm btn-outline-danger" onclick="removeFromCart(' + item.productId + ')"><i class="fas fa-times"></i></button></td>';
+    row += '</tr>';
+    $('#cartBody').append(row);
+    updateCartRow(item);
+}
+
+function updateCartRow(item) {
+    var qty = parseFloat($('.cart-qty[data-id=' + item.productId + ']').val()) || 0;
+    var price = parseFloat($('.cart-price[data-id=' + item.productId + ']').val()) || 0;
+    var disc = parseFloat($('.cart-disc[data-id=' + item.productId + ']').val()) || 0;
+    var base = qty * price;
+    var discAmt = base * disc / 100;
+    var taxable = base - discAmt;
+    var gst = taxable * item.gstRate / 100;
+    var total = taxable + gst;
+    $('#amt-' + item.productId).text('₹' + total.toFixed(2));
+    item.quantity = qty;
+    item.salePrice = price;
+    item.discountPercent = disc;
+    calculateTotals();
+}
+
+$(document).on('change input', '.cart-qty, .cart-price, .cart-disc', function () {
+    var id = parseInt($(this).data('id'));
+    var item = cart.find(i => i.productId === id);
+    if (item) updateCartRow(item);
+});
+
+function removeFromCart(productId) {
+    cart = cart.filter(i => i.productId !== productId);
+    $('#cart-row-' + productId).remove();
+    if (!cart.length) $('#emptyRow').show();
+    calculateTotals();
+}
+
+function clearCart() {
+    if (cart.length && !confirm('Clear all items?')) return;
+    cart = [];
+    $('#cartBody').html('<tr id="emptyRow"><td colspan="9" class="text-center text-muted py-4"><i class="fas fa-search fa-2x mb-2 d-block opacity-25"></i>Search or scan products to add them to the bill</td></tr>');
+    calculateTotals();
+}
+
+$('#discountPercent, #paidAmount').on('input', calculateTotals);
+
+function calculateTotals() {
+    var subTotal = 0, gstTotal = 0;
+    cart.forEach(function (item) {
+        var base = item.quantity * item.salePrice;
+        var disc = base * item.discountPercent / 100;
+        var taxable = base - disc;
+        var gst = taxable * item.gstRate / 100;
+        subTotal += taxable;
+        gstTotal += gst;
+    });
+    var discPercent = parseFloat($('#discountPercent').val()) || 0;
+    var discAmt = subTotal * discPercent / 100;
+    var grand = subTotal + gstTotal - discAmt;
+    var paid = parseFloat($('#paidAmount').val()) || 0;
+    var due = Math.max(0, grand - paid);
+    var change = Math.max(0, paid - grand);
+
+    $('#subTotal').text('₹' + subTotal.toFixed(2));
+    $('#gstAmount').text('₹' + gstTotal.toFixed(2));
+    $('#discountAmt').text('-₹' + discAmt.toFixed(2));
+    $('#grandTotal').text('₹' + grand.toFixed(2));
+    $('#dueAmount').text('₹' + due.toFixed(2));
+    $('#changeAmount').text('₹' + change.toFixed(2));
+}
+
+function saveSale(printAfter) {
+    if (!cart.length) { alert('Please add at least one product to the sale.'); return; }
+
+    var paid = parseFloat($('#paidAmount').val()) || 0;
+    var discPercent = parseFloat($('#discountPercent').val()) || 0;
+
+    var items = cart.map(item => ({
+        productId: item.productId,
+        productName: item.productName,
+        quantity: item.quantity,
+        unit: $('.cart-unit[data-id=' + item.productId + ']').val(),
+        salePrice: item.salePrice,
+        mrp: item.mrp,
+        discountPercent: item.discountPercent,
+        gstRate: item.gstRate
+    }));
+
+    var payload = {
+        customerId: parseInt($('#customerSelect').val()) || 0,
+        saleDate: $('#saleDate').val(),
+        paymentMethod: parseInt($('#paymentMethod').val()),
+        discountPercent: discPercent,
+        paidAmount: paid,
+        notes: $('#saleNotes').val(),
+        items: items
+    };
+
+    $('#saveSaleBtn').prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-2"></i>Processing...');
+
+    $.ajax({
+        url: '/Sales/Create',
+        type: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify(payload),
+        success: function (res) {
+            if (res.success) {
+                $('#invoiceInfo').text('Invoice: ' + res.invoiceNumber + ' | Total: ₹' + parseFloat(res.total).toFixed(2) + ' | Change: ₹' + parseFloat(res.change).toFixed(2));
+                $('#printInvoiceBtn').attr('href', '/Sales/PrintInvoice/' + res.id);
+                $('#downloadPdfBtn').attr('href', '/Sales/DownloadInvoice/' + res.id);
+                var modal = new bootstrap.Modal(document.getElementById('successModal'));
+                modal.show();
+                if (printAfter) window.open('/Sales/PrintInvoice/' + res.id, '_blank');
+            } else {
+                alert('Error: ' + res.message);
+            }
+        },
+        error: function () { alert('Server error. Please try again.'); },
+        complete: function () {
+            $('#saveSaleBtn').prop('disabled', false).html('<i class="fas fa-check-circle me-2"></i>Complete Sale');
+        }
+    });
+}
+
+function newSale() {
+    location.reload();
+}
+</script>
+}

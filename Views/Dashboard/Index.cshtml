@@ -1,0 +1,241 @@
+@model AgriShop.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="page-header">
+    <div>
+        <h4 class="page-title"><i class="fas fa-tachometer-alt me-2 text-success"></i>Dashboard</h4>
+        <p class="page-subtitle">@DateTime.Now.ToString("dddd, dd MMMM yyyy")</p>
+    </div>
+    <a asp-controller="Sales" asp-action="Create" class="btn btn-primary">
+        <i class="fas fa-plus me-1"></i>New Sale
+    </a>
+</div>
+
+<!-- Stat Cards Row 1 -->
+<div class="row g-3 mb-4">
+    <div class="col-xl-2 col-lg-4 col-md-6 col-6">
+        <div class="stat-card bg-sales">
+            <i class="fas fa-rupee-sign stat-icon"></i>
+            <div class="stat-label">Today's Sales</div>
+            <div class="stat-value">₹@Model.TodaySales.ToString("N0")</div>
+            <div class="stat-change"><i class="fas fa-calendar-day me-1"></i>Today</div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-lg-4 col-md-6 col-6">
+        <div class="stat-card bg-profit">
+            <i class="fas fa-chart-line stat-icon"></i>
+            <div class="stat-label">Month Sales</div>
+            <div class="stat-value">₹@Model.MonthSales.ToString("N0")</div>
+            <div class="stat-change"><i class="fas fa-calendar-alt me-1"></i>@DateTime.Now.ToString("MMMM")</div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-lg-4 col-md-6 col-6">
+        <div class="stat-card bg-purchase">
+            <i class="fas fa-shopping-cart stat-icon"></i>
+            <div class="stat-label">Today's Purchase</div>
+            <div class="stat-value">₹@Model.TodayPurchase.ToString("N0")</div>
+            <div class="stat-change"><i class="fas fa-truck me-1"></i>Today</div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-lg-4 col-md-6 col-6">
+        <div class="stat-card bg-stock">
+            <i class="fas fa-boxes stat-icon"></i>
+            <div class="stat-label">Total Products</div>
+            <div class="stat-value">@Model.TotalProducts</div>
+            <div class="stat-change"><i class="fas fa-warehouse me-1"></i>In Stock</div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-lg-4 col-md-6 col-6">
+        <div class="stat-card bg-low">
+            <i class="fas fa-exclamation-triangle stat-icon"></i>
+            <div class="stat-label">Low Stock</div>
+            <div class="stat-value">@Model.LowStockCount</div>
+            <div class="stat-change"><a href="/Products/LowStock" class="text-white">View Items →</a></div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-lg-4 col-md-6 col-6">
+        <div class="stat-card bg-customers">
+            <i class="fas fa-users stat-icon"></i>
+            <div class="stat-label">Customers</div>
+            <div class="stat-value">@Model.TotalCustomers</div>
+            <div class="stat-change"><i class="fas fa-user-plus me-1"></i>Registered</div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="fas fa-chart-bar me-2 text-success"></i>Weekly Sales (Last 7 Days)</span>
+            </div>
+            <div class="card-body">
+                <canvas id="salesChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-chart-pie me-2 text-primary"></i>Stock by Category</div>
+            <div class="card-body">
+                <canvas id="categoryChart" height="180"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tables Row -->
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="fas fa-receipt me-2 text-success"></i>Recent Sales</span>
+                <a asp-controller="Sales" asp-action="Index" class="btn btn-sm btn-outline-success">View All</a>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>Invoice</th><th>Customer</th><th>Amount</th><th>Status</th></tr></thead>
+                    <tbody>
+                        @foreach (var sale in Model.RecentSales)
+                        {
+                            <tr>
+                                <td><a asp-controller="Sales" asp-action="Details" asp-route-id="@sale.Id" class="text-success fw-semibold">@sale.InvoiceNumber</a></td>
+                                <td>@(sale.Customer?.Name ?? "Walk-in")</td>
+                                <td class="fw-bold">₹@sale.TotalAmount.ToString("N2")</td>
+                                <td><span class="badge bg-success">@sale.Status</span></td>
+                            </tr>
+                        }
+                        @if (!Model.RecentSales.Any())
+                        {
+                            <tr><td colspan="4" class="text-center text-muted py-3">No sales today</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="fas fa-exclamation-circle me-2 text-warning"></i>Low Stock Alerts</span>
+                <a asp-controller="Products" asp-action="LowStock" class="btn btn-sm btn-outline-warning">View All</a>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>Product</th><th>Category</th><th>Stock</th><th>Min</th></tr></thead>
+                    <tbody>
+                        @foreach (var p in Model.LowStockProducts)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@p.Name</td>
+                                <td><span class="badge bg-secondary">@p.Category?.Name</span></td>
+                                <td>
+                                    @if (p.CurrentStock == 0)
+                                    {
+                                        <span class="out-stock-badge">Out of Stock</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="low-stock-badge">@p.CurrentStock @p.Unit</span>
+                                    }
+                                </td>
+                                <td class="text-muted">@p.MinStockLevel</td>
+                            </tr>
+                        }
+                        @if (!Model.LowStockProducts.Any())
+                        {
+                            <tr><td colspan="4" class="text-center text-muted py-3"><i class="fas fa-check-circle text-success me-1"></i>All stocks are healthy!</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.ExpiringProducts.Any())
+    {
+        <div class="col-12">
+            <div class="card border-danger">
+                <div class="card-header text-danger d-flex justify-content-between align-items-center">
+                    <span><i class="fas fa-clock me-2"></i>Products Expiring Soon (within 30 days)</span>
+                    <a asp-controller="Products" asp-action="Expiring" class="btn btn-sm btn-outline-danger">View All</a>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead><tr><th>Product</th><th>Category</th><th>Expiry Date</th><th>Stock</th><th>Days Left</th></tr></thead>
+                        <tbody>
+                            @foreach (var p in Model.ExpiringProducts)
+                            {
+                                var daysLeft = (p.ExpiryDate!.Value - DateTime.Now).Days;
+                                <tr>
+                                    <td class="fw-semibold">@p.Name</td>
+                                    <td>@p.Category?.Name</td>
+                                    <td>@p.ExpiryDate?.ToString("dd/MM/yyyy")</td>
+                                    <td>@p.CurrentStock @p.Unit</td>
+                                    <td>
+                                        <span class="badge @(daysLeft <= 7 ? "bg-danger" : daysLeft <= 15 ? "bg-warning text-dark" : "bg-info")">
+                                            @daysLeft days
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+<script>
+// Weekly Sales Chart
+var salesCtx = document.getElementById('salesChart').getContext('2d');
+var salesData = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.WeeklySales));
+new Chart(salesCtx, {
+    type: 'bar',
+    data: {
+        labels: salesData.map(d => d.Date),
+        datasets: [{
+            label: 'Sales (₹)',
+            data: salesData.map(d => d.Amount),
+            backgroundColor: 'rgba(39,174,96,0.7)',
+            borderColor: '#27ae60',
+            borderWidth: 1,
+            borderRadius: 6
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+            y: { beginAtZero: true, ticks: { callback: v => '₹' + v.toLocaleString() } },
+            x: { grid: { display: false } }
+        }
+    }
+});
+
+// Category Stock Pie Chart
+var catCtx = document.getElementById('categoryChart').getContext('2d');
+var catData = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.CategoryStock));
+new Chart(catCtx, {
+    type: 'doughnut',
+    data: {
+        labels: catData.map(d => d.Category),
+        datasets: [{
+            data: catData.map(d => d.Count),
+            backgroundColor: ['#27ae60','#3498db','#e67e22','#9b59b6','#e74c3c','#1abc9c','#f39c12','#2c3e50'],
+            borderWidth: 2
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } }
+    }
+});
+</script>
+}

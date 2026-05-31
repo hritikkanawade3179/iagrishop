@@ -1,0 +1,36 @@
+@* ── Suppliers/Index.cshtml ── *@
+@model IEnumerable<AgriShop.Models.Supplier>
+@{
+    ViewData["Title"] = "Suppliers";
+}
+<div class="page-header">
+    <h4 class="page-title"><i class="fas fa-truck me-2 text-info"></i>Suppliers</h4>
+    <a asp-action="Create" class="btn btn-primary btn-sm"><i class="fas fa-plus me-1"></i>Add Supplier</a>
+</div>
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table data-table w-100">
+            <thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Email</th><th>GST No.</th><th>Actions</th></tr></thead>
+            <tbody>
+            @{ int i = 1; }
+            @foreach (var s in Model)
+            {
+                <tr>
+                    <td>@(i++)</td>
+                    <td class="fw-semibold">@s.Name</td>
+                    <td>@s.Phone</td>
+                    <td class="text-muted small">@s.Email</td>
+                    <td class="text-muted small">@(s.GSTNumber ?? "—")</td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@s.Id" class="btn btn-sm btn-outline-warning"><i class="fas fa-edit"></i></a>
+                        <form asp-action="Delete" asp-route-id="@s.Id" method="post" id="del-s-@s.Id" style="display:inline">
+                            @Html.AntiForgeryToken()
+                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="confirmDelete('del-s-@s.Id')"><i class="fas fa-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

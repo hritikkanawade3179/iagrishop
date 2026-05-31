@@ -1,0 +1,60 @@
+@model IEnumerable<AgriShop.Models.Purchase>
+@{
+    ViewData["Title"] = "Purchase List";
+}
+
+<div class="page-header">
+    <div>
+        <h4 class="page-title"><i class="fas fa-shopping-cart me-2 text-primary"></i>Purchase List</h4>
+        <p class="page-subtitle">All purchase entries and stock-in records</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary"><i class="fas fa-plus me-1"></i>New Purchase</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <table class="table data-table w-100">
+            <thead>
+                <tr>
+                    <th>Purchase No.</th>
+                    <th>Date</th>
+                    <th>Supplier</th>
+                    <th>Invoice No.</th>
+                    <th>Items</th>
+                    <th>Total</th>
+                    <th>Paid</th>
+                    <th>Due</th>
+                    <th>Payment</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold text-primary">@p.PurchaseNumber</td>
+                        <td>@p.PurchaseDate.ToString("dd/MM/yyyy")</td>
+                        <td>@p.Supplier?.Name</td>
+                        <td class="text-muted small">@(p.InvoiceNumber ?? "—")</td>
+                        <td>@p.PurchaseDetails.Count</td>
+                        <td class="fw-bold">₹@p.TotalAmount.ToString("N2")</td>
+                        <td class="text-success">₹@p.PaidAmount.ToString("N2")</td>
+                        <td class="@(p.DueAmount > 0 ? "text-danger fw-bold" : "text-muted")">₹@p.DueAmount.ToString("N2")</td>
+                        <td><span class="badge bg-secondary">@p.PaymentMethod</span></td>
+                        <td>
+                            <span class="badge @(p.Status == AgriShop.Models.PurchaseStatus.Received ? "bg-success" : p.Status == AgriShop.Models.PurchaseStatus.Ordered ? "bg-info" : "bg-danger")">
+                                @p.Status
+                            </span>
+                        </td>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@p.Id" class="btn btn-sm btn-outline-info">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

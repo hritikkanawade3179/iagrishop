@@ -1,0 +1,52 @@
+@{
+    ViewData["Title"] = "Adjust Stock";
+}
+
+<div class="page-header">
+    <h4 class="page-title"><i class="fas fa-edit me-2 text-info"></i>Adjust Stock</h4>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Back</a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-warehouse me-2"></i>Stock Adjustment</div>
+            <div class="card-body">
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger">@TempData["Error"]</div>
+                }
+                <form asp-action="Adjust" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label class="form-label">Select Product *</label>
+                        <select name="productId" class="form-select" required>
+                            <option value="">-- Select Product --</option>
+                            @foreach (var item in ViewBag.Products as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? Enumerable.Empty<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>())
+                            {
+                                <option value="@item.Value">@item.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Quantity Adjustment *</label>
+                        <input type="number" name="quantity" class="form-control" required placeholder="Use negative value to reduce stock (e.g., -5)" />
+                        <small class="text-muted">Enter positive value to add stock, negative to reduce (e.g., -10)</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Remarks *</label>
+                        <textarea name="remarks" class="form-control" rows="3" required placeholder="Reason for adjustment (e.g., Physical count correction, Damaged goods)"></textarea>
+                    </div>
+                    <div class="alert alert-info small">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Stock adjustments are logged in the stock history with your username for audit purposes.
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>Save Adjustment</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

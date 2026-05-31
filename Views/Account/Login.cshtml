@@ -1,0 +1,79 @@
+@model AgriShop.ViewModels.LoginViewModel
+@{
+    Layout = null;
+    ViewData["Title"] = "Login";
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AgriShop – Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link rel="stylesheet" href="/css/site.css" />
+</head>
+<body>
+<div class="login-page">
+    <div class="login-card">
+        <div class="login-logo">
+            <i class="fas fa-seedling"></i>
+            <h2>AgriShop</h2>
+            <p>Agriculture Billing & Stock Management</p>
+        </div>
+
+        <form asp-action="Login" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3" style="display:@(ViewData.ModelState.IsValid ? "none" : "block")"></div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"><i class="fas fa-envelope me-1"></i>Email Address</label>
+                <input asp-for="Email" class="form-control" placeholder="admin@agrishop.com" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label"><i class="fas fa-lock me-1"></i>Password</label>
+                <div class="input-group">
+                    <input asp-for="Password" class="form-control" id="passwordInput" placeholder="••••••••" />
+                    <button type="button" class="btn btn-outline-secondary" onclick="togglePwd()">
+                        <i class="fas fa-eye" id="eyeIcon"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-4">
+                <div class="form-check">
+                    <input asp-for="RememberMe" class="form-check-input" />
+                    <label asp-for="RememberMe" class="form-check-label small">Remember me for 8 hours</label>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2">
+                <i class="fas fa-sign-in-alt me-2"></i>Sign In
+            </button>
+        </form>
+
+        <div class="mt-4 p-3 bg-light rounded small">
+            <strong>Demo Credentials:</strong><br>
+            Admin: admin@agrishop.com / Admin@123<br>
+            Manager: manager@agrishop.com / Manager@123<br>
+            Cashier: cashier@agrishop.com / Cashier@123
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script>
+function togglePwd() {
+    var inp = document.getElementById('passwordInput');
+    var icon = document.getElementById('eyeIcon');
+    if (inp.type === 'password') { inp.type = 'text'; icon.className = 'fas fa-eye-slash'; }
+    else { inp.type = 'password'; icon.className = 'fas fa-eye'; }
+}
+</script>
+</body>
+</html>
